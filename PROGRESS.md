@@ -3,12 +3,13 @@
 > 规则：完成一关就把状态改成 ✅，写上开始/完成日期、证据路径、遇到的问题。当前关卡不要留空。
 > 状态：⬜ 未开始 ｜ 🟨 进行中 ｜ ✅ 已通过评审
 
-**当前关卡**：M00 收尾（补 push / 证据）/ M01（设计初稿）
+**当前关卡**：M02-1（明天开始）/ M00 收尾（GitHub push）
 
 | 关卡 | 内容 | 状态 | 开始 | 完成 | 证据 | 教练评语 |
 |---|---|---|---|---|---|---|
-| M00 | 环境：Git/Python/VS Code/GitHub（WSL2+Docker 可稍后） | 🟨 | 2026-12-17 | | 待补 `evidence/M00/environment.txt` | 工具已装、本地提交完成；GitHub push 与证据文件待补 |
-| M01 | P1 需求分析与设计 | 🟨 | 2026-12-17 | | `projects/p1-campus/design/design.md`、`topology.png` | 设计初稿已生成；待确认拓扑与参数后进入 M02 |
+| M00 | 环境：Git/Python/VS Code/GitHub（WSL2+Docker 可稍后） | 🟨 | 2026-12-17 | | `evidence/M00/environment.txt` | 工具已装、证据已录、本地提交完成；GitHub 首次 push 待补（明天先配代理） |
+| M01 | P1 需求分析与设计 | ✅ | 2026-12-17 | 2026-12-17 | `projects/p1-campus/design/design.md`、`topology.png` | 设计稿完成并用于搭建；学员反馈的设计小问题待修订 |
+| M01b | PT 物理拓扑搭建 | ✅ | 2026-12-17 | 2026-12-17 | `projects/p1-campus/p1-campus.pkt` | 21 台设备、26 条链路结构已核对；端口是否手动待确认；红线为路由器接口默认 shutdown，属正常 |
 | M02 | P1 基础交换：VLAN/Trunk/STP/双上联 | ⬜ | | | | |
 | M03 | P1 网关冗余 + OSPF | ⬜ | | | | |
 | M04 | P1 双出口 + BGP/静态 + NAT | ⬜ | | | | |
@@ -21,6 +22,14 @@
 
 > M07–M10 会按实际进度拆细或调整，先用占位。
 
+## 下次继续（2026-12-18）
+
+- [ ] 端口确认：若为手动端口直接回复确认；若用了自动连线，记录实际端口并同步更新 `design.md` §3
+- [ ] 把设计“小问题”清单发给教练，更新 `design.md`
+- [ ] 保存 PT 截图到 `projects/p1-campus/design/topology-pt.png`
+- [ ] 完成 GitHub 首次 push：先设代理 `git config --global http.https://github.com.proxy http://127.0.0.1:7897`，再 `git push -u origin main`（Clash 要开着；如需隐藏手机号，先改作者邮箱）
+- [ ] **M02-1：交换机基础配置 + VLAN**（等教练给命令块）
+
 ## 问题记录（卡住时写这里）
 
 | 日期 | 关卡 | 现象 | 已尝试 | 结论/解决 |
@@ -32,3 +41,4 @@
 | 日期 | 做了什麼 | 用时 | 产出 |
 |---|---|---|---|
 | 2026-12-17 | 建立训练仓库，领取 M00/M01 | 30min | 本文件 |
+| 2026-12-17 | 安装 Git/Python/VS Code；建立 GitHub 仓库并本地提交；完成设计文档和拓扑图；在 PT 搭建 21 台设备、26 条链路的物理拓扑 | — | `design.md`、`topology.png`、`p1-campus.pkt` |
