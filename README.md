@@ -1,81 +1,65 @@
-# NetOps Portfolio · 从零到可投递
+# 网络工程实验作品集
 
-> **目标**：2027 年 1 月上旬投出第一版简历（网络工程 / NetDevOps / 运维 / AIOps 实习），2–3 月春招前完成增强版。
->
-> **模式**：你动手，我评审。每个任务卡是一关，证据是通关凭证。
+个人网络工程实践项目。所有实验均在模拟环境中完成，地址、用户和 ISP 均为虚构，不包含任何真实网络配置或数据。
 
-## 当前启动信息
+## 项目
 
-- 学员基础：CCNA 课程已学完，正在刷题备考；Python 零基础；已有 Packet Tracer；每周可投入 15 小时以上。
-- 本机环境：Windows 11 家庭版 / Ryzen 7 8845HS / 16GB RAM；Git、Python、WSL2、Docker 尚未安装。
-- 协作方式：每完成一张任务卡，回我 **“Mxx 完成”** + 证据路径，我评审通过后再放行下一关。
+### P1 · 企业园区网设计与 Packet Tracer 实验
 
-## 三条规则
+模拟一家约 300 人企业的总部园区：两栋办公楼和一个机房，双 ISP 接入。设计重点是在有限的设备规模内实现核心/出口冗余、业务分区隔离和可验证的访问控制。
 
-1. 遇到问题先自己定位 **10–15 分钟**，再提问。提问带齐：目标、已执行的命令、完整输出、已尝试过什么、卡在哪。
-2. 每条关键配置都要能解释“**不配会怎样**”。不复制自己不理解的配置。
-3. 每关都要留证据（截图 / `show` 输出 / 抓包 / 测试记录），更新 `PROGRESS.md`，并做一次 git commit。
+| 设计要点 | 内容 |
+|---|---|
+| 架构 | 双核心 + 4 台接入（全部双上联）+ 2 台出口 + 2 台模拟 ISP |
+| 交换 | 7 个 VLAN、802.1Q Trunk、Rapid-PVST 主/备根桥 |
+| 网关与路由 | HSRP、OSPF Area 0、eBGP 双 ISP 主备、OSPF 默认路由注入 |
+| 出口 | NAT/PAT、DMZ Web 静态端口映射 |
+| 服务 | DHCP relay、内部服务器区、DMZ |
+| 安全 | 访客/销售/DMZ ACL、VTY ACL、SSH、port-security |
+| 验证 | 主核心故障、主 ISP 故障、单上联故障、管理面隔离等测试计划 |
 
-## 三周冲刺路线（会按你的真实进度调整）
+**当前状态**：需求分析与架构设计已完成；Packet Tracer 物理拓扑已搭建（21 台设备、26 条链路）；设备配置与验证测试进行中。
 
-| 阶段 | 日期 | 主线 | 里程碑 |
-|---|---|---|---|
-| 0 | 今天–12/24 | M00 环境 + M01 设计 + P1 基础交换路由 | 设计文档定稿、拓扑与 PT 配置 v1 |
-| 1 | 12/25–12/31 | P1 双出口/NAT/ACL/安全/测试/文档 + Python 基础 | 完成 P1 验收并推上 GitHub |
-| 2 | 1/1–1/7 | P2 自动化 MVP + AI Copilot MVP + 演示视频 + 简历 | **1/8 投出第一版** |
-| 3 | 1/8–2 月 | AIOps/安全审计等增强 + 面试准备 | 春招增强版 |
+**文档与文件**
 
-## 项目规划
+- [项目说明（场景、设计目标与验收标准）](projects/p1-campus/README.md)
+- [详细设计文档（拓扑、VLAN/IP、路由、安全、测试计划）](projects/p1-campus/design/design.md)
+- [逻辑拓扑图](projects/p1-campus/design/topology.png)
+- [Packet Tracer 拓扑截图](projects/p1-campus/design/topology-pt.png)
+- [Packet Tracer 实验文件](projects/p1-campus/p1-campus.pkt)
 
-| 项目 | 内容 | 定位 |
-|---|---|---|
-| **P1 企业园区网** | 双核心/双出口/双上联、VLAN/STP/HSRP/OSPF/BGP/NAT/DHCP relay/ACL，PT 实验与测试 | 必做，网络基本功 |
-| **P2 NetDevOps 自动化 + AI** | Python + Netmiko + Jinja2 做配置备份、合规审计、批量配置；接入 LLM + RAG 做排障问答与变更预检；NetBox/Ansible/Batfish 按进度取舍 | 拉开差距 |
-| **P3 AIOps 可观测性** | SNMP/NetFlow/syslog + 监控告警 + 异常检测/LLM 根因摘要 | 后置增强 |
+![逻辑拓扑](projects/p1-campus/design/topology.png)
 
-> Python 零基础不用慌：从 W1 开始每天 30–45 分钟，练习直接嵌在任务卡里；W2 才进入网络库和真实设备（容器实验室）。
-> 每个阶段结束我们会复盘一次，砍掉来不及的内容，保证 1 月初有东西可投。
-
-## 目录结构
+## 仓库结构
 
 ```text
-netops-portfolio/
-├─ README.md                  本文件
-├─ PROGRESS.md                进度看板（每关更新）
-├─ missions/                  任务卡（M00、M01...）
-├─ projects/
-│  └─ p1-campus/
-│     ├─ README.md            P1 场景与硬性要求
-│     ├─ design/              设计文档 + 拓扑图
-│     ├─ configs/             设备配置
-│     ├─ tests/               测试记录
-│     └─ docs/                验收报告、SOP 等
-├─ evidence/                  环境与过程证据
-└─ notes/                     你的学习笔记
+.
+└─ projects/
+   └─ p1-campus/
+      ├─ README.md              项目说明
+      ├─ p1-campus.pkt          Packet Tracer 实验文件
+      └─ design/
+         ├─ design.md           详细设计文档
+         ├─ topology.png        逻辑拓扑图
+         ├─ topology-pt.png     Packet Tracer 拓扑截图
+         └─ make_topology.py    逻辑拓扑生成脚本
 ```
 
-## 工具清单
+## 查看方式
 
-| 工具 | 用途 | 状态 |
-|---|---|---|
-| Packet Tracer | P1 园区网 | 已有 |
-| Git + GitHub | 版本管理、作品集仓库 | 待装（M00） |
-| Python 3.12 + VS Code | 自动化、AI | 待装（M00） |
-| WSL2 + Docker Desktop | 后续容器实验室 | 待装（M00，可稍后） |
-| Ollama/Qwen 或 DeepSeek API | W3 AI 部分 | 后置 |
+1. 先读 [详细设计文档](projects/p1-campus/design/design.md)，了解 VLAN/IP 规划、网关与路由设计、访问控制策略和测试计划。
+2. 对照 [逻辑拓扑图](projects/p1-campus/design/topology.png) 与 [Packet Tracer 拓扑截图](projects/p1-campus/design/topology-pt.png) 查看连接关系。
+3. 用 Cisco Packet Tracer 打开 [p1-campus.pkt](projects/p1-campus/p1-campus.pkt)。当前文件包含物理拓扑；设备配置、测试记录与验收报告将随实施进度补充到仓库。
 
-## Git 约定
+## 后续计划
 
-- 仓库：`netops-portfolio`（公开，作为作品集链接）
-- commit 示例：`chore(env): complete M00`、`design(p1): add design v0.1`、`feat(p1): trunk/stp configs`、`test(p1): failover test records`
-- 只提交实验用的假密码、假地址；**不要提交**真实密钥、真实公网信息、`.env` 文件。
+- 完成交换机基础配置、VLAN/Trunk、STP 与接入端口安全配置
+- 完成 HSRP、OSPF、双出口 eBGP/NAT、DHCP relay 与管理面配置
+- 执行设计文档 §7 的故障切换与隔离测试，补充测试记录
+- 整理配置清单与验收报告
 
-## 第一关从哪开始
+## 说明
 
-同时打开：
-
-1. [M00 环境准备](missions/M00-setup.md)
-2. [M01 需求分析与设计](missions/M01-design.md)
-3. [P1 场景与硬性要求](projects/p1-campus/README.md)
-
-建议：先花 15 分钟读完 P1 需求，再开始设计；安装工具可以穿插在等待或休息时做。
+- 实验在 Packet Tracer 模拟环境中进行，内部地址使用 RFC1918 私网段，外部链路使用 RFC5737 文档地址段；ISP 侧用 Loopback 地址模拟互联网端点。
+- 设备口令均为实验口令（`Lab@123`），不适用于生产环境。
+- 本仓库用于网络工程学习和实践记录。
