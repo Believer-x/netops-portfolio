@@ -9,7 +9,7 @@
 ## 测试方法说明
 
 - 按设计文档 §7 执行 T0–T8。
-- T0 与 T3 的 NAT 映射保留了终端截图，见 [evidence](evidence/)。
+- T0、T3 与 T5 的 NAT/路由检查保留了终端截图，见 [evidence](evidence/)。
 - Packet Tracer 的 PC 不支持稳定可用的持续 ping；T4–T6 采用手动前后 ping 观察中断与恢复，未记录精确的恢复秒数和丢包数。因此本记录只给出功能结论，不把时间指标写成“已测量达标”。
 - T1、T2、T4、T6、T7、T8 的最终结果由操作者现场确认；没有逐项保留原始截图的项目已在表中注明。这里只记录实际看到或由操作者确认的结论，没有补造输出。
 
@@ -20,7 +20,7 @@
 | T0 | 基线状态 | 通过 | CORE-01/02 各有 3 个 OSPF 邻居 FULL，EDGE-01/02 各有 2 个 FULL；核心默认路由经 OSPF 指向 EDGE-01；出口静态默认正确；CORE-01 为 7 组 HSRP Active；CORE-01 为 VLAN 10/99 的 STP 根桥 |
 | T1 | DHCP 与基础连通 | 通过 | 四类用户 PC 均获得正确网段地址；R&D-PC1 ping R&D-PC2、Office-PC1、SRV-FILE 成功（操作者确认） |
 | T2 | 访问控制策略 | 通过 | Sales-PC1→SRV-FILE 超时、→8.8.8.8 成功；Guest-PC1→内网地址超时、→8.8.8.8 成功（操作者确认） |
-| T3 | DMZ 隔离与 Web 发布 | 通过 | 外部访问 `http://203.0.113.1` 成功（操作者确认）；EDGE-01 上存在 `tcp 203.0.113.1:80 → 10.10.60.10:80` 的静态转换；SRV-WEB→内网超时（操作者确认） |
+| T3 | DMZ 隔离与 Web 发布 | 通过 | EXT-PC 浏览器打开 `http://203.0.113.1` 显示 Cisco Packet Tracer 默认页（[截图](evidence/t3-ext-pc-web.png)）；EDGE-01 上存在 `tcp 203.0.113.1:80 → 10.10.60.10:80` 的静态转换；SRV-WEB→内网超时（操作者确认） |
 | T4 | 主核心故障 | 功能通过 | CORE-01 隔离后 CORE-02 接管，R&D-PC1 到 SRV-FILE 的中断后恢复；恢复接口后回切。未精确计时、未保留完整故障状态截图 |
 | T5 | 主 ISP 故障 | 通过（修复后） | 故障期间 CORE-01/02 默认路由变为经 EDGE-02 的静态路由（AD 120）；补上 EDGE-02 的 NAT 后 `9.9.9.9` 可达；恢复后回到主路径。未精确计时 |
 | T6 | 接入单上联故障 | 通过 | 关闭 SW-ACC-A1 Gi0/1 后业务经 Gi0/2 恢复，恢复 Gi0/1 后回切（操作者确认；未附状态截图） |
@@ -62,7 +62,7 @@
 
 ## T3 / T5 关键补充
 
-- T3 静态端口映射：EDGE-01 上 `show ip nat translations` 看到 TCP `203.0.113.1:80` 对应 `10.10.60.10:80`；[截图](evidence/t3-edge01-static-port-mapping.png)。外部浏览器打开 `http://203.0.113.1` 成功（操作者确认）。
+- T3 静态端口映射：EDGE-01 上 `show ip nat translations` 看到 TCP `203.0.113.1:80` 对应 `10.10.60.10:80`；[截图](evidence/t3-edge01-static-port-mapping.png)。EXT-PC 浏览器打开 `http://203.0.113.1`，显示 Cisco Packet Tracer 默认页；[浏览器截图](evidence/t3-ext-pc-web.png)。
 - T5 故障中核心默认路由：
   - CORE-01：`0.0.0.0/0` 为 static，AD 120，下一跳 `10.0.0.14`；[截图](evidence/t5-core01-floating-static.png)
   - CORE-02：`0.0.0.0/0` 为 static，AD 120，下一跳 `10.0.0.18`；[截图](evidence/t5-core02-floating-static.png)

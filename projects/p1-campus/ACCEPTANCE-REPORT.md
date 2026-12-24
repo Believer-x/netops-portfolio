@@ -34,7 +34,7 @@ PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `defa
 | T0 | 基线状态 | 通过 | 核心各 3 个 OSPF FULL、出口各 2 个 FULL；核心默认路由经 OSPF 指向 EDGE-01；出口静态默认正确；STP 根桥为 CORE-01；见 [T0 数据](tests/test-record.md#t0-实测数据) |
 | T1 | DHCP 与基础连通 | 通过 | R&D-PC1 `10.10.10.101`、Office-PC1 `.20.100`、Sales-PC1 `.30.100`、Guest-PC1 `.40.100`；R&D-PC1 到 R&D-PC2、Office-PC1、SRV-FILE 的 ping 成功（操作者确认） |
 | T2 | 访问控制策略 | 通过 | Sales→SRV-FILE 超时、→8.8.8.8 通；Guest→内网超时、→8.8.8.8 通（操作者确认） |
-| T3 | DMZ 隔离与 Web 发布 | 通过 | EXT-PC 打开 `http://203.0.113.1`；EDGE-01 的静态 NAT 条目已截图；SRV-WEB→内网超时（操作者确认） |
+| T3 | DMZ 隔离与 Web 发布 | 通过 | EXT-PC 浏览器打开 `http://203.0.113.1` 显示 Cisco Packet Tracer 页面（[截图](tests/evidence/t3-ext-pc-web.png)）；EDGE-01 的静态 NAT 条目已截图；SRV-WEB→内网超时（操作者确认） |
 | T4 | 主核心故障 | 功能通过 | CORE-01 隔离后 CORE-02 接管，业务中断后恢复；恢复接口后回切。未精确计时 |
 | T5 | 主 ISP 故障 | 通过（修复后） | 关 EDGE-01 Gi0/2 后，CORE-01/02 默认路由变为经 EDGE-02 的静态路由（AD 120）；补齐 EDGE-02 的 NAT 后 `9.9.9.9` 可达，恢复后回到主路径 |
 | T6 | 接入单上联故障 | 通过 | SW-ACC-A1 Gi0/1 关闭后业务经 Gi0/2 恢复，恢复后回切（操作者确认） |
@@ -44,6 +44,8 @@ PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `defa
 ![核对 T0：核心的 OSPF 邻居与默认路由](tests/evidence/t0-core01-ospf-default-hsrp.png)
 
 ![T3：EDGE-01 的 DMZ Web 静态端口映射](tests/evidence/t3-edge01-static-port-mapping.png)
+
+![T3：EXT-PC 通过 EDGE-01 静态端口映射打开 SRV-WEB 页面](tests/evidence/t3-ext-pc-web.png)
 
 更详细的命令摘要、逐项证据和遗留缺口见 [验收测试记录](tests/test-record.md)。
 
