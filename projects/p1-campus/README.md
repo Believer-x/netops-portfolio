@@ -2,7 +2,7 @@
 
 > 详细设计文档：[design/design.md](design/design.md)
 >
-> 当前状态：设计与 Packet Tracer 拓扑已完成；主要设备配置已完成，验收测试进行中。
+> 当前状态：设计与 Packet Tracer 拓扑、主要设备配置已完成；T0–T8 功能验收通过（T4–T6 精确时间未计量）。验收结果见 [验收报告](ACCEPTANCE-REPORT.md) 和 [测试记录](tests/test-record.md)。
 
 ## 背景
 
@@ -72,9 +72,9 @@
 | 逻辑拓扑图 | `design/topology.png` | 已完成 |
 | Packet Tracer 拓扑截图 | `design/topology-pt.png` | 已完成 |
 | Packet Tracer 文件（含主要设备配置） | `p1-campus.pkt` | 已完成（配置），验收测试进行中 |
-| 每台设备配置（`show running-config` 保存为文本） | `configs/` | 待做 |
-| 测试记录（命令输出 + 截图 + 数据） | `tests/` | 待做 |
-| 验收报告 / SOP（可选） | `docs/` | 待做 |
+| 每台设备配置（`show running-config` 保存为文本） | `configs/` | 待补充 |
+| 测试记录（命令输出 + 截图 + 数据） | `tests/` | 已完成（见 [test-record.md](tests/test-record.md)） |
+| 验收报告 | [ACCEPTANCE-REPORT.md](ACCEPTANCE-REPORT.md) | 已完成 |
 
 ## 设计评审要点
 

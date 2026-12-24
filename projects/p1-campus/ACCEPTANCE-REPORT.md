@@ -1,0 +1,71 @@
+# P1 企业园区网 · 验收报告
+
+> 日期：2026-12-24 ｜ 对应配置：[p1-campus.pkt](p1-campus.pkt)（提交 `055a0f1`）
+>
+> 相关文档：[详细设计](design/design.md) ｜ [验收测试记录](tests/test-record.md) ｜ [测试证据](tests/evidence/)
+
+## 1. 验收结论
+
+本项目的 **T0–T8 功能验收项经手动测试通过**。验收覆盖：基础路由与网关冗余、DHCP、访问控制、DMZ Web 发布、主核心故障、主 ISP 故障、接入单上联故障、管理面隔离和端口安全。
+
+受 Packet Tracer 的 PC 不支持持续 ping 限制，T4–T6 的故障恢复时间与丢包数**没有精确计量**；本报告只声明功能恢复，不声明这些时间指标已达到设计目标值。
+
+## 2. 实现摘要
+
+| 项目 | 实现 |
+|---|---|
+| 网络规模 | 8 台企业网络设备（2 核心 + 4 接入 + 2 出口）+ 2 台模拟 ISP + 11 台终端/服务器；26 条链路 |
+| 二层 | 7 个 VLAN；Rapid-PVST；CORE-01 主根、CORE-02 备根；核心与接入双上联 Trunk |
+| 网关冗余 | HSRP：VLAN 10/20/30/40/50/60/99，VIP `.1`；CORE-01 优先级 110（Active），CORE-02 优先级 100（Standby），均 preempt |
+| 路由 | OSPF Area 0；核心用户侧 SVI 为 passive；互联口为 point-to-point |
+| 双 ISP 主备 | EDGE-01/02 各配置指向 ISP 的静态默认路由；EDGE-01 以 `default-information originate` 向 OSPF 注入默认路由；CORE-01/02 配置经 EDGE-02 的浮动静态默认路由（AD 120）作为备份 |
+| NAT / 发布 | 两台出口执行 NAT/PAT（VLAN 10/20/30/40/50）；EDGE-01 静态端口映射 `203.0.113.1:80 → 10.10.60.10:80` |
+| DHCP | SRV-SVC 建 RND/OFFICE/SALES/GUEST 四个池（起始 `.100`）；核心 SVI 配 helper；管理 PC、服务器使用静态地址 |
+| 安全 | 核心 ACL：GUEST-BLOCK、SALES-NO-SERVER、DMZ-NO-INTERNAL；所有企业设备 SSH + VTY ACL 90（仅 10.10.99.10）；接入口 PortFast、BPDU guard、port-security；未用端口 shutdown |
+
+### 与最初设计基线的差异
+
+PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `default-information originate metric` 参数。因此没有在 PT 中配置 eBGP，改用“出口静态默认 + OSPF 默认注入（主）+ 核心浮动静态默认路由（AD 120，备）”。eBGP 方案保留在设计中作为真实 IOS 环境的备选。该差异和 PT 相关限制已写入 [设计文档 §5.3 与 §9](design/design.md)。
+
+## 3. 测试结果
+
+| 编号 | 测试项 | 结果 | 关键证据 / 说明 |
+|---|---|---|---|
+| T0 | 基线状态 | 通过 | 核心各 3 个 OSPF FULL、出口各 2 个 FULL；核心默认路由经 OSPF 指向 EDGE-01；出口静态默认正确；STP 根桥为 CORE-01；见 [T0 数据](tests/test-record.md#t0-实测数据) |
+| T1 | DHCP 与基础连通 | 通过 | R&D-PC1 `10.10.10.101`、Office-PC1 `.20.100`、Sales-PC1 `.30.100`、Guest-PC1 `.40.100`；R&D-PC1 到 R&D-PC2、Office-PC1、SRV-FILE 的 ping 成功（操作者确认） |
+| T2 | 访问控制策略 | 通过 | Sales→SRV-FILE 超时、→8.8.8.8 通；Guest→内网超时、→8.8.8.8 通（操作者确认） |
+| T3 | DMZ 隔离与 Web 发布 | 通过 | EXT-PC 打开 `http://203.0.113.1`；EDGE-01 的静态 NAT 条目已截图；SRV-WEB→内网超时（操作者确认） |
+| T4 | 主核心故障 | 功能通过 | CORE-01 隔离后 CORE-02 接管，业务中断后恢复；恢复接口后回切。未精确计时 |
+| T5 | 主 ISP 故障 | 通过（修复后） | 关 EDGE-01 Gi0/2 后，CORE-01/02 默认路由变为经 EDGE-02 的静态路由（AD 120）；补齐 EDGE-02 的 NAT 后 `9.9.9.9` 可达，恢复后回到主路径 |
+| T6 | 接入单上联故障 | 通过 | SW-ACC-A1 Gi0/1 关闭后业务经 Gi0/2 恢复，恢复后回切（操作者确认） |
+| T7 | 管理面隔离 | 通过 | MGMT-PC SSH 到 A1/CORE-01/EDGE-01 成功；R&D-PC1 的 SSH 全部被拒；8 台企业设备的 VTY 配置已核对（操作者确认） |
+| T8 | 端口安全 | 通过 | 将 R&D-PC2 换接到 SW-ACC-A1 Fa0/1 后无法通信、违规计数增加；恢复接线后 R&D-PC1 恢复正常（操作者确认） |
+
+![核对 T0：核心的 OSPF 邻居与默认路由](tests/evidence/t0-core01-ospf-default-hsrp.png)
+
+![T3：EDGE-01 的 DMZ Web 静态端口映射](tests/evidence/t3-edge01-static-port-mapping.png)
+
+更详细的命令摘要、逐项证据和遗留缺口见 [验收测试记录](tests/test-record.md)。
+
+## 4. 测试中发现并修复的问题
+
+1. **接入端口未划入 VLAN**：接入交换机最初只有 VLAN 数据库和 Trunk，终端/服务器端口仍在 VLAN 1。补做 A1/A2/B1/DC-01 的 access VLAN、PortFast、BPDU guard、port-security 后，核心能 ping 通 SRV-SVC，PC 也通过 DHCP 获取到地址。
+2. **VLAN 99 HSRP 主备反了**：T0 检查发现 CORE-01 的 V199 优先级 100、处于 Standby，CORE-02 为 Active。在 CORE-01 的 Vlan99 配置 `priority 110` 后，7 个 HSRP 组均由 CORE-01 担任 Active，与 STP 根桥一致。
+3. **EDGE-02 缺少 NAT**：首次 T5 时核心已切换到 EDGE-02，但 EDGE-02 没有 NAT，所以 `9.9.9.9` 不通。补齐 EDGE-02 的 inside/outside、NAT ACL 和 overload 后重测通过。EDGE-02 的 NAT 是备出口可用的必要条件。
+
+## 5. Packet Tracer 限制与使用注意
+
+| 限制 | 表现 | 应对 |
+|---|---|---|
+| 不支持 eBGP `neighbor ... default-originate` | 命令返回 Invalid input | 采用静态默认 + OSPF 默认注入 + 核心浮动静态备份 |
+| 不支持 `default-information originate metric` | 命令返回 Invalid input | EDGE-01 使用不带 metric 的 `default-information originate`；备份由核心浮动静态路由承担 |
+| 不支持静态 PAT 中的 `interface Gi0/2` | 命令无效 | 显式写公网 IP：`ip nat inside source static tcp 10.10.60.10 80 203.0.113.1 80` |
+| SVI 上的 ACL 不出现在 `show running-config` / `show ip interface`，且重载后可能失效 | `show` 看到 not set 但流量已经被过滤 | 以业务流量判断；重新打开 `.pkt` 前/后需要时重新在两台核心输入三条 `ip access-group ... in` |
+| 不支持 `show running-config interface Vlan30`、`show spanning-tree root` | Invalid input | 用 `show ip interface Vlan30`、`show spanning-tree vlan 10` 代替 |
+| PC 无稳定可用的持续 ping | 无法自动统计丢包/恢复时间 | 手动前后 ping 验证功能；精确时间指标尚未测量 |
+
+## 6. 尚未完成项
+
+- T4–T6 的精确恢复时间、丢包数未计量。
+- 部分测试（T1、T2、T4、T6、T7、T8）只有操作者确认结论，尚未附完整原始终端截图。
+- 各设备 `show running-config` 的文本导出（`configs/`）尚待补充。

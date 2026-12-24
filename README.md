@@ -16,9 +16,9 @@
 | 出口 | NAT/PAT、DMZ Web 静态端口映射 |
 | 服务 | DHCP relay、内部服务器区、DMZ |
 | 安全 | 访客/销售/DMZ ACL、VTY ACL、SSH、port-security |
-| 验证 | 主核心故障、主 ISP 故障、单上联故障、管理面隔离等测试计划 |
+| 验证 | 已执行 T0–T8 功能验收：DHCP、ACL、DMZ Web、主核心/主 ISP/单上联故障、管理面隔离、端口安全 |
 
-**当前状态**：需求分析与架构设计已完成；Packet Tracer 拓扑与主要设备配置已完成；验收测试与文档回填进行中。
+**当前状态**：Packet Tracer 拓扑、设备配置和 T0–T8 功能验收已完成（T4–T6 的精确恢复时间未计量）；验收报告与测试记录已补充。
 
 **文档与文件**
 
@@ -27,6 +27,8 @@
 - [逻辑拓扑图](projects/p1-campus/design/topology.png)
 - [Packet Tracer 拓扑截图](projects/p1-campus/design/topology-pt.png)
 - [Packet Tracer 实验文件](projects/p1-campus/p1-campus.pkt)
+- [验收报告](projects/p1-campus/ACCEPTANCE-REPORT.md)
+- [验收测试记录与证据](projects/p1-campus/tests/test-record.md)
 
 ![逻辑拓扑](projects/p1-campus/design/topology.png)
 
@@ -49,12 +51,12 @@
 
 1. 先读 [详细设计文档](projects/p1-campus/design/design.md)，了解 VLAN/IP 规划、网关与路由设计、访问控制策略和测试计划。
 2. 对照 [逻辑拓扑图](projects/p1-campus/design/topology.png) 与 [Packet Tracer 拓扑截图](projects/p1-campus/design/topology-pt.png) 查看连接关系。
-3. 用 Cisco Packet Tracer 打开 [p1-campus.pkt](projects/p1-campus/p1-campus.pkt)。当前文件包含主要设备配置；测试记录与验收报告将随测试进度补充到仓库。
+3. 用 Cisco Packet Tracer 打开 [p1-campus.pkt](projects/p1-campus/p1-campus.pkt)，对照 [验收报告](projects/p1-campus/ACCEPTANCE-REPORT.md) 与 [测试记录](projects/p1-campus/tests/test-record.md) 查看已完成的配置与验证。
 
 ## 后续计划
 
-- 执行设计文档 §7 的故障切换与隔离测试，补充测试记录
-- 整理配置清单与验收报告
+- 导出各设备 `show running-config` 文本到 `projects/p1-campus/configs/`
+- 如需精确故障恢复时间，可在支持持续 ping 的环境或用手动秒表补充 T4–T6 的时间数据
 
 ## 说明
 
