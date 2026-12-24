@@ -337,7 +337,7 @@ line vty 0 4
 
 | 编号 | 测试项 | 步骤 | 期望结果 | 证据 |
 |---|---|---|---|---|
-| T0 | 基线状态 | 核心/出口执行 `show ip ospf neighbor`、`show ip route 0.0.0.0`、`show standby brief`、`show spanning-tree root`；出口执行 `show ip route 0.0.0.0`；PC 执行 `ipconfig` | OSPF 邻居 FULL；核心默认路由经 OSPF 指向 EDGE-01；两台出口各有静态默认路由；核心 HSRP 状态和根桥符合设计 | 命令输出截图 |
+| T0 | 基线状态 | 核心/出口执行 `show ip ospf neighbor`、`show ip route 0.0.0.0`、`show standby brief`；核心执行 `show spanning-tree vlan 10`；出口执行 `show ip route 0.0.0.0`；PC 执行 `ipconfig` | OSPF 邻居 FULL；核心默认路由经 OSPF 指向 EDGE-01；两台出口各有静态默认路由；核心 HSRP 状态和根桥符合设计 | 命令输出截图 |
 | T1 | DHCP 与基础连通 | R&D-PC1 `ipconfig`；ping R&D-PC2、Office-PC1、SRV-FILE；在 SRV-SVC 查看 DHCP 地址池绑定 | 获取 10.10.10.x、网关 .1、DNS 10.10.50.10；ping 通；服务器有绑定记录 | T1 记录 |
 | T2 | 访问控制策略 | Sales-PC1 ping SRV-FILE 和 8.8.8.8；Guest-PC1 ping R&D/Office/服务器/DMZ/管理地址和 8.8.8.8 | 销售→服务器超时、销售→8.8.8.8 通；访客→任何内网地址超时、访客→8.8.8.8 通 | T2 记录 |
 | T3 | DMZ 隔离与 Web 发布 | SRV-WEB 上 ping SRV-FILE；EXT-PC 浏览器访问 `http://203.0.113.1` | DMZ→内网超时；外部浏览器能打开 Web 默认页 | T3 记录 |
@@ -350,7 +350,7 @@ line vty 0 4
 **证据采集命令清单**
 
 - PC：`ipconfig`、`ping`、`tracert`
-- 核心：`show standby brief`、`show ip route`、`show ip route 0.0.0.0`、`show ip ospf neighbor`、`show spanning-tree root`、`show interfaces trunk`、`show running-config | include ip route`
+- 核心：`show standby brief`、`show ip route`、`show ip route 0.0.0.0`、`show ip ospf neighbor`、`show spanning-tree vlan 10`、`show interfaces trunk`、`show running-config | include ip route`
 - 出口：`show ip route 0.0.0.0`、`show ip nat translations`、`show ip route`、`show running-config | include ip nat`
 - 接入：`show vlan brief`、`show interfaces trunk`、`show port-security interface Fa0/1`、`show spanning-tree vlan 10`
 
