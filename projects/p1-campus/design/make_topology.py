@@ -30,7 +30,7 @@ LAYER = {
 # Link colours
 L3 = "#ea580c"
 TRUNK = "#16a34a"
-EBGP = "#dc2626"
+ISP_LINK = "#dc2626"
 ACCESS = "#9ca3af"
 
 
@@ -106,11 +106,11 @@ def main() -> None:
     }
 
     specs = {
-        "R-ISP-01": ("R-ISP-01", "AS 65100 · Lo0 8.8.8.8/32"),
-        "R-ISP-02": ("R-ISP-02", "AS 65200 · Lo0 9.9.9.9/32"),
+        "R-ISP-01": ("R-ISP-01", "ISP-01 · Lo0 8.8.8.8/32"),
+        "R-ISP-02": ("R-ISP-02", "ISP-02 · Lo0 9.9.9.9/32"),
         "EXT-PC": ("EXT-PC", "198.51.100.65/26"),
-        "R-EDGE-01": ("R-EDGE-01", "主出口 · eBGP · NAT"),
-        "R-EDGE-02": ("R-EDGE-02", "备用出口 · eBGP · NAT"),
+        "R-EDGE-01": ("R-EDGE-01", "主出口 · 静态默认 · NAT"),
+        "R-EDGE-02": ("R-EDGE-02", "备用出口 · 静态默认 · NAT"),
         "SW-CORE-01": ("SW-CORE-01", "三层核心 · HSRP Active"),
         "SW-CORE-02": ("SW-CORE-02", "三层核心 · HSRP Standby"),
         "SW-ACC-A1": ("SW-ACC-A1", "VLAN 10 · 研发"),
@@ -134,9 +134,9 @@ def main() -> None:
 
     # External PC / ISP side
     line((550, 147), (640, 147), ACCESS, 2)
-    # Edge - ISP (eBGP)
-    line((735, 345), (735, 185), EBGP, 3)
-    line((1465, 345), (1475, 185), EBGP, 3)
+    # Edge - ISP (static default)
+    line((735, 345), (735, 185), ISP_LINK, 3)
+    line((1465, 345), (1475, 185), ISP_LINK, 3)
     # Edge - cores (L3 / OSPF)
     line((680, 417), (600, 590), L3, 3)
     line((780, 417), (1260, 590), L3, 3)
@@ -179,13 +179,13 @@ def main() -> None:
 
     # Title
     draw.text((44, 24), "云川科技园区网 · 逻辑拓扑", font=font(28, bold=True), fill=INK)
-    draw.text((46, 66), "v0.1 · 双核心 / 双出口 / 接入双上联 / OSPF Area 0", font=font(14), fill=SUB)
+    draw.text((46, 66), "v0.2 · 双核心 / 双出口 / 接入双上联 / OSPF Area 0", font=font(14), fill=SUB)
 
     # Legend
     lx1, lx2 = 1040, 1350
     legend = [
         ("三层互联（OSPF）", L3, lx1, 38),
-        ("eBGP 出口链路", EBGP, lx2, 38),
+        ("ISP 出口链路", ISP_LINK, lx2, 38),
         ("Trunk 双上联", TRUNK, lx1, 68),
         ("终端接入", ACCESS, lx2, 68),
     ]

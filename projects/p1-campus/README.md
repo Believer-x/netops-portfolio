@@ -2,7 +2,7 @@
 
 > 详细设计文档：[design/design.md](design/design.md)
 >
-> 当前状态：设计与 Packet Tracer 物理拓扑已完成；设备配置与验证测试进行中。
+> 当前状态：设计与 Packet Tracer 拓扑已完成；主要设备配置已完成，验收测试进行中。
 
 ## 背景
 
@@ -30,7 +30,7 @@
 1. **拓扑分层**：2 台核心三层交换机 + 至少 3 台接入交换机（分别承载研发、办公、销售/访客）+ 2 台出口路由器；DMZ 与服务器区有独立接入或清晰划分。网络设备总数控制在 12 台以内（不含 PC/服务器/模拟 ISP）。
 2. **接入冗余**：至少研发、办公两类接入交换机双上联到两台核心；STP 手工指定主/备根桥，路径可预测。
 3. **网关冗余**：所有用户 VLAN 在核心上配置 HSRP（或 VRRP）网关冗余，核心之间运行 OSPF（至少 Area 0）。
-4. **出口冗余**：双 ISP 出口采用 eBGP 或浮动静态路由（说明取舍），实现主备切换；在出口路由器做 NAT/PAT。
+4. **出口冗余**：双 ISP 出口采用静态默认路由 + OSPF 默认路由注入（主）+ 核心浮动静态默认路由（备）实现主备切换；PT 不支持 eBGP `default-originate`，eBGP 方案作为真实 IOS 环境的设计备选。在出口路由器做 NAT/PAT。
 5. **VLAN 规划**：至少 7 类网络（研发/办公/销售/访客/服务器/DMZ/管理），VLAN 间路由由核心完成。
 6. **DHCP**：用户与访客网段自动获取地址；DHCP 服务器位于服务器区，核心配置 DHCP relay（`ip helper-address`）；管理 VLAN 使用静态地址。
 7. **访问控制**：
@@ -71,7 +71,7 @@
 | 设计文档（需求、拓扑、VLAN/IP、路由、安全、测试计划） | `design/design.md` | 已完成 |
 | 逻辑拓扑图 | `design/topology.png` | 已完成 |
 | Packet Tracer 拓扑截图 | `design/topology-pt.png` | 已完成 |
-| Packet Tracer 文件（当前仅含物理拓扑） | `p1-campus.pkt` | 已完成（物理拓扑） |
+| Packet Tracer 文件（含主要设备配置） | `p1-campus.pkt` | 已完成（配置），验收测试进行中 |
 | 每台设备配置（`show running-config` 保存为文本） | `configs/` | 待做 |
 | 测试记录（命令输出 + 截图 + 数据） | `tests/` | 待做 |
 | 验收报告 / SOP（可选） | `docs/` | 待做 |

@@ -12,13 +12,13 @@
 |---|---|
 | 架构 | 双核心 + 4 台接入（全部双上联）+ 2 台出口 + 2 台模拟 ISP |
 | 交换 | 7 个 VLAN、802.1Q Trunk、Rapid-PVST 主/备根桥 |
-| 网关与路由 | HSRP、OSPF Area 0、eBGP 双 ISP 主备、OSPF 默认路由注入 |
+| 网关与路由 | HSRP、OSPF Area 0、双 ISP 主备（OSPF 默认路由注入 + 核心浮动静态备份） |
 | 出口 | NAT/PAT、DMZ Web 静态端口映射 |
 | 服务 | DHCP relay、内部服务器区、DMZ |
 | 安全 | 访客/销售/DMZ ACL、VTY ACL、SSH、port-security |
 | 验证 | 主核心故障、主 ISP 故障、单上联故障、管理面隔离等测试计划 |
 
-**当前状态**：需求分析与架构设计已完成；Packet Tracer 物理拓扑已搭建（21 台设备、26 条链路）；设备配置与验证测试进行中。
+**当前状态**：需求分析与架构设计已完成；Packet Tracer 拓扑与主要设备配置已完成；验收测试与文档回填进行中。
 
 **文档与文件**
 
@@ -49,12 +49,10 @@
 
 1. 先读 [详细设计文档](projects/p1-campus/design/design.md)，了解 VLAN/IP 规划、网关与路由设计、访问控制策略和测试计划。
 2. 对照 [逻辑拓扑图](projects/p1-campus/design/topology.png) 与 [Packet Tracer 拓扑截图](projects/p1-campus/design/topology-pt.png) 查看连接关系。
-3. 用 Cisco Packet Tracer 打开 [p1-campus.pkt](projects/p1-campus/p1-campus.pkt)。当前文件包含物理拓扑；设备配置、测试记录与验收报告将随实施进度补充到仓库。
+3. 用 Cisco Packet Tracer 打开 [p1-campus.pkt](projects/p1-campus/p1-campus.pkt)。当前文件包含主要设备配置；测试记录与验收报告将随测试进度补充到仓库。
 
 ## 后续计划
 
-- 完成交换机基础配置、VLAN/Trunk、STP 与接入端口安全配置
-- 完成 HSRP、OSPF、双出口 eBGP/NAT、DHCP relay 与管理面配置
 - 执行设计文档 §7 的故障切换与隔离测试，补充测试记录
 - 整理配置清单与验收报告
 
