@@ -39,13 +39,15 @@ PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `defa
 | T5 | 主 ISP 故障 | 通过（修复后） | 关 EDGE-01 Gi0/2 后，CORE-01/02 默认路由变为经 EDGE-02 的静态路由（AD 120）；补齐 EDGE-02 的 NAT 后 `9.9.9.9` 可达，恢复后回到主路径 |
 | T6 | 接入单上联故障 | 通过 | SW-ACC-A1 Gi0/1 关闭后业务经 Gi0/2 恢复，恢复后回切（操作者确认） |
 | T7 | 管理面隔离 | 通过 | MGMT-PC SSH 到 A1/CORE-01/EDGE-01 成功；R&D-PC1 的 SSH 全部被拒；8 台企业设备的 VTY 配置已核对（操作者确认） |
-| T8 | 端口安全 | 通过 | 将 R&D-PC2 换接到 SW-ACC-A1 Fa0/1 后无法通信、违规计数增加；恢复接线后 R&D-PC1 恢复正常（操作者确认） |
+| T8 | 端口安全 | 通过 | 将 R&D-PC2 换接到 SW-ACC-A1 Fa0/1 后无法通信；`Security Violation Count` 从 2 增至 4，日志显示 `PSECURE_VIOLATION`（[截图](tests/evidence/t8-port-security-violations.png)）；恢复接线后 R&D-PC1 恢复正常（操作者确认） |
 
 ![核对 T0：核心的 OSPF 邻居与默认路由](tests/evidence/t0-core01-ospf-default-hsrp.png)
 
 ![T3：EDGE-01 的 DMZ Web 静态端口映射](tests/evidence/t3-edge01-static-port-mapping.png)
 
 ![T3：EXT-PC 通过 EDGE-01 静态端口映射打开 SRV-WEB 页面](tests/evidence/t3-ext-pc-web.png)
+
+![T8：R&D-PC2 换接到 Fa0/1 后端口安全的违规计数增加](tests/evidence/t8-port-security-violations.png)
 
 更详细的命令摘要、逐项证据和遗留缺口见 [验收测试记录](tests/test-record.md)。
 
@@ -69,5 +71,5 @@ PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `defa
 ## 6. 尚未完成项
 
 - T4–T6 的精确恢复时间、丢包数未计量。
-- 部分测试（T1、T2、T4、T6、T7、T8）只有操作者确认结论，尚未附完整原始终端截图。
+- 部分测试（T1、T2、T4、T6、T7）只有操作者确认结论，尚未附完整原始终端截图。
 - 各设备 `show running-config` 的文本导出（`configs/`）尚待补充。
