@@ -73,3 +73,5 @@ PT 不支持 eBGP 的 `neighbor ... default-originate`，也不支持 OSPF `defa
 - T4–T6 的精确恢复时间、丢包数未计量。
 - 部分测试（T1、T2、T4、T6、T7）只有操作者确认结论，尚未附完整原始终端截图。
 - 各设备 `show running-config` 的文本导出（`configs/`）尚待补充。
+
+上述补强项的具体设计与执行方法见 [验收补强方案（未执行）](tests/verification-enhancement-plan.md)。
