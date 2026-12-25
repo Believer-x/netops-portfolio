@@ -9,17 +9,17 @@
 ## 测试方法说明
 
 - 按设计文档 §7 执行 T0–T8。
-- T0、T3、T5 与 T8 的关键结果保留了终端截图，见 [evidence](evidence/)。
+- T0、T1、T2（Sales 部分）、T3、T5 与 T8 的关键结果保留了终端截图，见 [evidence](evidence/)。
 - Packet Tracer 的 PC 不支持稳定可用的持续 ping；T4–T6 采用手动前后 ping 观察中断与恢复，未记录精确的恢复秒数和丢包数。因此本记录只给出功能结论，不把时间指标写成“已测量达标”。
-- T1、T2、T4、T6、T7 的最终结果由操作者现场确认；没有逐项保留原始截图的项目已在表中注明。这里只记录实际看到或由操作者确认的结论，没有补造输出。
+- T2 的 Guest 部分、T4、T6、T7 的最终结果由操作者现场确认；没有逐项保留原始截图的项目已在表中注明。这里只记录实际看到或由操作者确认的结论，没有补造输出。
 
 ## 结果汇总
 
 | 编号 | 项目 | 结果 | 实测摘要 |
 |---|---|---|---|
 | T0 | 基线状态 | 通过 | CORE-01/02 各有 3 个 OSPF 邻居 FULL，EDGE-01/02 各有 2 个 FULL；核心默认路由经 OSPF 指向 EDGE-01；出口静态默认正确；CORE-01 为 7 组 HSRP Active；CORE-01 为 VLAN 10/99 的 STP 根桥 |
-| T1 | DHCP 与基础连通 | 通过 | 四类用户 PC 均获得正确网段地址；R&D-PC1 ping R&D-PC2、Office-PC1、SRV-FILE 成功（操作者确认） |
-| T2 | 访问控制策略 | 通过 | Sales-PC1→SRV-FILE 超时、→8.8.8.8 成功；Guest-PC1→内网地址超时、→8.8.8.8 成功（操作者确认） |
+| T1 | DHCP 与基础连通 | 通过 | 四类用户 PC 均获得正确网段地址；R&D-PC1 ping R&D-PC2 `10.10.10.100` 4/4 成功；ping Office-PC1 `10.10.20.100` 和 SRV-FILE `10.10.50.20` 时首包 1 次超时、后 3 个回复成功（跨网段首次 ARP/转发延迟），随后重测可达（[截图 1](evidence/t1-rd-pc1-pings-1.png)、[截图 2](evidence/t1-rd-pc1-pings-2.png)） |
+| T2 | 访问控制策略 | 通过 | Sales-PC1→SRV-FILE：100% 丢失，来自 `10.10.30.2` 的 `Destination host unreachable`；Sales-PC1→8.8.8.8：4/4 成功（[截图](evidence/t2-sales-pc1-acl-internet.png)）。Guest-PC1→内网地址被拒、→8.8.8.8 成功（操作者确认，截图待补） |
 | T3 | DMZ 隔离与 Web 发布 | 通过 | EXT-PC 浏览器打开 `http://203.0.113.1` 显示 Cisco Packet Tracer 默认页（[截图](evidence/t3-ext-pc-web.png)）；EDGE-01 上存在 `tcp 203.0.113.1:80 → 10.10.60.10:80` 的静态转换；SRV-WEB→内网超时（操作者确认） |
 | T4 | 主核心故障 | 功能通过 | CORE-01 隔离后 CORE-02 接管，R&D-PC1 到 SRV-FILE 的中断后恢复；恢复接口后回切。未精确计时、未保留完整故障状态截图 |
 | T5 | 主 ISP 故障 | 通过（修复后） | 故障期间 CORE-01/02 默认路由变为经 EDGE-02 的静态路由（AD 120）；补上 EDGE-02 的 NAT 后 `9.9.9.9` 可达；恢复后回到主路径。未精确计时 |
